@@ -1,0 +1,58 @@
+[tool.poetry]
+name = "banking-backend"
+version = "0.1.0"
+description = "Banking System Backend"
+authors = ["Yasha"]
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.13"
+fastapi = "^0.137.1"
+uvicorn = {extras = ["standard"], version = "^0.49.0"}
+pydantic = "^2.13.4"
+pydantic-settings = "^2.14.1"
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.51"}
+asyncpg = "^0.31.0"
+alembic = "^1.18.4"
+psycopg2-binary = "^2.9.12"
+redis = {extras = ["hiredis"], version = "^8.0.0"}
+python-jose = {extras = ["cryptography"], version = "^3.5.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+httpx = "^0.28.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.1.0"
+pytest-asyncio = "^1.4.0"
+ruff = "^0.15.17"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]
+addopts = "-v --strict-markers --tb=short -q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests requiring external services"
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "S", "A", "C4", "T20", "RUF"
+]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S106"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
