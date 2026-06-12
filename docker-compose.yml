@@ -10,7 +10,7 @@ services:
     ports:
       - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
-      - postgres_data:${POSTGRES_DATA_PATH:-/var/lib/postgresql/data}
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -28,7 +28,7 @@ services:
     ports:
       - "${REDIS_HOST_PORT:-6379}:6379"
     volumes:
-      - redis_data:${REDIS_DATA_PATH:-/data}
+      - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s

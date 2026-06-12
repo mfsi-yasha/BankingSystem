@@ -11,10 +11,13 @@ async def get_settings() -> Settings:
     return _get_settings()
 
 
-async def get_db() -> AsyncGenerator[Any, None]:
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.database import get_db_session
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """Inject a database session."""
-    # TODO
-    yield None
+    async for session in get_db_session():
+        yield session
 
 
 async def get_redis() -> AsyncGenerator[Any, None]:

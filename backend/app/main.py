@@ -10,6 +10,8 @@ from app.config.logging import get_logger, setup_logging
 from app.config.settings import Settings, settings
 from app.dependencies import get_settings
 from app.exceptions import register_exception_handlers
+from app.database import engine, ping_db
+from app.cache import redis_client, ping_redis
 
 setup_logging(log_level=settings.log_level, app_env=settings.app_env)
 logger = get_logger(__name__)
@@ -21,10 +23,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info(
         f"Application starting (env: {settings.app_env}, db: {settings.database.host}, redis: {settings.redis.host})"
     )
-    # TODO: Initialise DB and Redis connections
+    
+    # Fail fast if backing services are unreachable on startup
+    if not await ping_db():
+        logger.error("Failed to connect to PostgreSQL on startup!")
+    else:
+        logger.info("Successfully connected to PostgreSQL.")
+        
+    if not await ping_redis():
+        logger.error("Failed to connect to Redis on startup!")
+    else:
+        logger.info("Successfully connected to Redis.")
+        
     yield
-    logger.info("Application shutting down.")
-    # TODO: Close DB and Redis connections
+    logger.info("Application shutting down. Closing database and cache connections.")
+    await engine.dispose()
+    await redis_client.close()
 
 
 app = FastAPI(
@@ -53,10 +67,12 @@ async def health_check(
     current_settings: Settings = Depends(get_settings),
 ) -> dict:
     """Structured health probe used by Docker and the load balancer."""
-    # TODO: Replace with real service pings
+    db_up = await ping_db()
+    redis_up = await ping_redis()
+
     checks = {
-        "postgres": "not_connected",
-        "redis": "not_connected",
+        "postgres": "up" if db_up else "not_connected",
+        "redis": "up" if redis_up else "not_connected",
     }
 
     all_up = all(v == "up" for v in checks.values())

@@ -3,7 +3,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
-.env
+.env*
+!.env.sample
 .DS_Store
 .vscode/
 .idea/

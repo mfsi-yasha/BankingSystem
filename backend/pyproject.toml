@@ -19,6 +19,7 @@ redis = {extras = ["hiredis"], version = "^8.0.0"}
 python-jose = {extras = ["cryptography"], version = "^3.5.0"}
 passlib = {extras = ["bcrypt"], version = "^1.7.4"}
 httpx = "^0.28.1"
+greenlet = "^3.5.1"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.1.0"
