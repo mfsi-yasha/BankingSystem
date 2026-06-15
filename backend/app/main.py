@@ -13,6 +13,8 @@ from app.exceptions import register_exception_handlers
 from app.database import engine, ping_db
 from app.cache import redis_client, ping_redis
 
+from app.routes import auth, employees, customers, atm
+
 setup_logging(log_level=settings.log_level, app_env=settings.app_env)
 logger = get_logger(__name__)
 
@@ -60,6 +62,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router, prefix="/v1")
+app.include_router(employees.router, prefix="/v1")
+app.include_router(customers.router, prefix="/v1")
+app.include_router(atm.router, prefix="/v1")
 
 
 @app.get("/health", tags=["Health"])

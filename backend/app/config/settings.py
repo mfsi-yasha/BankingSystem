@@ -72,6 +72,10 @@ class Settings(BaseSettings):
     cors_origins: str = Field(...)
     log_level: str = Field(...)
 
+    # Seed Data
+    employee_email: str = Field(...)
+    employee_password: str = Field(...)
+
     # Services
     database: DatabaseSettings = DatabaseSettings()
     redis: RedisSettings = RedisSettings()

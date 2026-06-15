@@ -93,6 +93,14 @@ class CustomerRepository(BaseRepository[Customer]):
     def __init__(self, session: AsyncSession):
         super().__init__(Customer, session)
 
+    async def get_by_user_id(self, user_id: int) -> Optional[Customer]:
+        """Fetch a customer profile with eagerly loaded user data."""
+        from sqlalchemy.orm import joinedload
+        result = await self.session.execute(
+            select(Customer).options(joinedload(Customer.user)).filter(Customer.user_id == user_id)
+        )
+        return result.scalars().first()
+
 
 class EmployeeRepository(BaseRepository[Employee]):
     """Repository for managing Employee profiles."""
@@ -112,17 +120,34 @@ class AccountRepository(BaseRepository[Account]):
         )
         return result.scalars().first()
 
+    async def get_by_customer_id(self, customer_id: int) -> Sequence[Account]:
+        """Retrieve all accounts belonging to a customer."""
+        result = await self.session.execute(
+            select(Account).filter(Account.customer_id == customer_id)
+        )
+        return result.scalars().all()
+
 
 class ATMRepository(BaseRepository[ATM]):
     """Repository for managing ATM machines."""
     def __init__(self, session: AsyncSession):
         super().__init__(ATM, session)
 
+    async def get_by_machine_id(self, machine_id: str) -> Optional[ATM]:
+        """Retrieve an ATM by its unique machine ID."""
+        result = await self.session.execute(select(ATM).filter(ATM.machine_id == machine_id))
+        return result.scalars().first()
+
 
 class CardRepository(BaseRepository[Card]):
     """Repository for managing Cards and their secure credentials."""
     def __init__(self, session: AsyncSession):
         super().__init__(Card, session)
+
+    async def get_by_card_number(self, card_number: str) -> Optional[Card]:
+        """Retrieve a Card by its unique card number."""
+        result = await self.session.execute(select(Card).filter(Card.card_number == card_number))
+        return result.scalars().first()
 
     async def create(self, obj_in: dict) -> Card:
         """Create a new Card, automatically hashing the plain-text PIN and CVV."""
@@ -153,6 +178,19 @@ class TransactionRepository(BaseRepository[Transaction]):
     """Repository for logging and querying Transactions."""
     def __init__(self, session: AsyncSession):
         super().__init__(Transaction, session)
+
+    async def get_by_account_id(self, account_id: int, skip: int = 0, limit: int = 100) -> Sequence[Transaction]:
+        """Retrieve transactions where the account is sender or receiver."""
+        from sqlalchemy import or_
+        result = await self.session.execute(
+            select(Transaction).filter(
+                or_(
+                    Transaction.from_account_id == account_id,
+                    Transaction.to_account_id == account_id
+                )
+            ).order_by(Transaction.timestamp.desc()).offset(skip).limit(limit)
+        )
+        return result.scalars().all()
 
 
 class LoginSessionRepository(BaseRepository[LoginSession]):
